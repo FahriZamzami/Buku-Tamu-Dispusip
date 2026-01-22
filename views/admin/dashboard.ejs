@@ -1,6 +1,6 @@
 <%- include('../layouts/header') %>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
 <div class="fixed inset-0 bg-slate-50 -z-10"></div>
@@ -53,7 +53,9 @@
                         </div>
                     </div>
                     <div class="flex items-end gap-2">
-                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">1,284</span>
+                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">
+                            <%= total %>
+                        </span>
                         <span class="text-emerald-500 text-[10px] font-bold mb-1 px-2 py-0.5 bg-emerald-50 rounded-full">↑ 12%</span>
                     </div>
                 </div>
@@ -66,8 +68,16 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="text-2xl md:text-3xl font-black text-slate-900 leading-none tracking-tighter uppercase">Ruangan 01</span>
-                        <div class="px-2 py-1 bg-violet-100 rounded-lg text-violet-700 text-[9px] font-black uppercase">458 Tamu</div>
+                        <% if (populer) { %>
+                            <span class="text-2xl md:text-3xl font-black text-slate-900 leading-none tracking-tighter">
+                                <%= populer.nama_ruangan %>
+                            </span>
+                            <div class="px-2 py-1 bg-violet-100 rounded-lg text-violet-700 text-[9px] font-black">
+                                <%= populer.total %> Tamu
+                            </div>
+                        <% } else { %>
+                            <span class="text-slate-400 text-sm font-bold">Belum ada data</span>
+                        <% } %>
                     </div>
                 </div>
 
@@ -79,13 +89,50 @@
                         </div>
                     </div>
                     <div class="flex items-end gap-2">
-                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">42</span>
+                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter"><%= rataRata %></span>
                         <span class="text-slate-400 text-[10px] font-bold uppercase mb-1 tracking-widest">Tamu/Hari</span>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white mb-6 w-full">
+            <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white w-full">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-[0.3em]">
+                        Data Kunjungan per Ruangan
+                    </h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-slate-400 uppercase text-[11px] tracking-widest border-b">
+                                <th class="py-3">No</th>
+                                <th class="py-3">Nama Ruangan</th>
+                                <th class="py-3">Total Kunjungan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (statRuangan.length > 0) { %>
+                                <% statRuangan.forEach((r, i) => { %>
+                                <tr class="border-b last:border-0 hover:bg-slate-50">
+                                    <td class="py-3 font-bold text-slate-500"><%= i + 1 %></td>
+                                    <td class="py-3 font-black text-slate-800"><%= r.ruangan ? r.ruangan.nama_ruangan : 'Ruangan Terhapus' %></td>
+                                    <td class="py-3 font-bold text-indigo-600"><%= r.get('total') %> tamu</td>
+                                </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="3" class="py-6 text-center text-slate-400 font-bold">
+                                        Belum ada data kunjungan
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white mb-6 w-full">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-slate-50 pb-6">
                     <div class="flex items-center gap-4">
                         <div class="p-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl text-white shadow-lg shadow-indigo-200">
@@ -96,15 +143,16 @@
                     
                     <select x-model="selectedRoom" class="w-full md:w-64 bg-slate-50 px-4 py-2.5 rounded-xl text-[11px] font-black text-slate-600 border border-slate-200 outline-none focus:border-violet-400 transition-all cursor-pointer appearance-none shadow-sm">
                         <option value="all">Seluruh Ruangan</option>
-                        <option value="room1">Ruangan 01</option>
-                        <option value="room2">Ruangan 02</option>
+                        <% ruangan.forEach(r => { %>
+                            <option value="<%= r.id_ruangan %>"><%= r.nama_ruangan %></option>
+                        <% }) %>
                     </select>
                 </div>
 
                 <div class="h-[350px] md:h-[450px] w-full">
                     <canvas id="visitorChart"></canvas>
                 </div>
-            </div>
+            </div> -->
         </div>
     </main>
 </div>
@@ -127,65 +175,62 @@
 </style>
 
 <script>
-    const ctx = document.getElementById('visitorChart').getContext('2d');
-    const visitorChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-            datasets: [{
-                label: 'Volume Pengunjung',
-                data: [65, 59, 80, 81, 56, 55, 40],
-                borderColor: '#4f46e5',
-                backgroundColor: (context) => {
-                    const chart = context.chart;
-                    const {ctx, canvas} = chart;
-                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-                    gradient.addColorStop(0, 'rgba(79, 70, 229, 0.2)');
-                    gradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
-                    return gradient;
-                },
-                fill: true,
-                tension: 0.4,
-                borderWidth: 4,
-                pointRadius: 6,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#4f46e5',
-                pointBorderWidth: 3,
-                pointHoverRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#1e293b',
-                    titleFont: { size: 13, family: 'Plus Jakarta Sans', weight: 'bold' },
-                    padding: 12,
-                    cornerRadius: 12,
-                    displayColors: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: { color: '#f1f5f9', drawBorder: false },
-                    ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
-                },
-                x: {
-                    grid: { display: false },
-                    ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
-                }
-            }
-        }
-    });
+    // const chartLabels = <%- JSON.stringify(chart.map(c => c.day)) %>;
+    // const chartData = <%- JSON.stringify(chart.map(c => c.total)) %>;
 
-    document.querySelector('select[x-model="selectedRoom"]').addEventListener('change', (e) => {
-        const newData = Array.from({ length: 7 }, () => Math.floor(Math.random() * 100));
-        visitorChart.data.datasets[0].data = newData;
-        visitorChart.update();
-    });
+    // const ctx = document.getElementById('visitorChart').getContext('2d');
+    // const visitorChart = new Chart(ctx, {
+    //     type: 'line',
+    //     data: {
+    //         labels: chartLabels,
+    //         datasets: [{
+    //             label: 'Volume Pengunjung',
+    //             data: chartData,
+    //             borderColor: '#4f46e5',
+    //             backgroundColor: (context) => {
+    //                 const chart = context.chart;
+    //                 const {ctx, canvas} = chart;
+    //                 const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    //                 gradient.addColorStop(0, 'rgba(79, 70, 229, 0.2)');
+    //                 gradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
+    //                 return gradient;
+    //             },
+    //             fill: true,
+    //             tension: 0.4,
+    //             borderWidth: 4,
+    //             pointRadius: 6,
+    //             pointBackgroundColor: '#fff',
+    //             pointBorderColor: '#4f46e5',
+    //             pointBorderWidth: 3,
+    //             pointHoverRadius: 8
+    //         }]
+    //     },
+    //     options: {
+    //         responsive: true,
+    //         maintainAspectRatio: false,
+    //         plugins: {
+    //             legend: { display: false },
+    //             tooltip: {
+    //                 backgroundColor: '#1e293b',
+    //                 titleFont: { size: 13, family: 'Plus Jakarta Sans', weight: 'bold' },
+    //                 padding: 12,
+    //                 cornerRadius: 12,
+    //                 displayColors: false
+    //             }
+    //         },
+    //         scales: {
+    //             y: {
+    //                 beginAtZero: true,
+    //                 grid: { color: '#f1f5f9', drawBorder: false },
+    //                 ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
+    //             },
+    //             x: {
+    //                 grid: { display: false },
+    //                 ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
+    //             }
+    //         }
+    //     }
+    // });
 </script>
 
 <%- include('../layouts/footer') %>

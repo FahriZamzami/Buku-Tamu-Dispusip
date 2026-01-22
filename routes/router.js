@@ -1,47 +1,28 @@
 const express = require('express');
 const router = express.Router();
+const ruanganController = require('../controllers/admin.controller');
+const publicController = require('../controllers/public.controller');
 
-// Mock Data Ruangan
-let ruanganData = [
-    { id_ruangan: 1, nama_ruangan: 'Ruangan Utama', password_ruangan: 'alpha' },
-    { id_ruangan: 2, nama_ruangan: 'Ruangan Referensi', password_ruangan: 'beta' },
-    { id_ruangan: 3, nama_ruangan: 'Ruangan Anak', password_ruangan: 'gamma' }
-];
-
-// Mock Data Admin
+// Mock Data Admin (Tetap simpan jika belum ada tabel Admin)
 const adminData = {
     username: 'admin',
     password: 'admin123'
 };
 
-// ... (RUTE PUBLIK TETAP SAMA) ...
-router.get('/', (req, res) => {
-    res.render('public/index', { ruangan: ruanganData });
-});
+// halaman pilih ruangan
+router.get('/', publicController.index);
 
-router.post('/ruangan/:id', (req, res) => {
-    const { id } = req.params;
-    const { password } = req.body;
-    const ruangan = ruanganData.find(r => r.id_ruangan == id);
+// verifikasi password ruangan
+router.post('/ruangan/:id', publicController.verifyRuangan);
 
-    if (ruangan && ruangan.password_ruangan === password) {
-        res.redirect(`/ruangan/${id}`);
-    } else {
-        res.send("<script>alert('Password ruangan salah!'); window.location='/';</script>");
-    }
-});
+// simpan buku tamu
+router.post('/save-guest', publicController.saveGuest);
 
-router.get('/ruangan/:id', (req, res) => {
-    const { id } = req.params;
-    const ruanganExist = ruanganData.some(r => r.id_ruangan == id);
-    if (!ruanganExist) return res.redirect('/');
-    res.render('public/guest', { id: id });
-});
+router.get('/ruangan/:id', publicController.showGuest);
 
 // ==========================================
-// RUTE ADMIN
+// RUTE ADMIN (LOGIN)
 // ==========================================
-
 router.get('/admin/login', (req, res) => {
     res.render('admin/login');
 });
@@ -51,83 +32,29 @@ router.post('/admin/login', (req, res) => {
     if (username === adminData.username && password === adminData.password) {
         res.redirect('/admin/dashboard');
     } else {
-        res.send("<script>alert('Username atau Password Admin Salah!'); window.location='/admin/login';</script>");
+        res.send("<script>alert('Username atau Password Salah!'); window.location='/admin/login';</script>");
     }
 });
 
-// DASHBOARD - Set currentPage: 'dashboard'
-router.get('/admin/dashboard', (req, res) => {
-    res.render('admin/dashboard', { 
-        currentPage: 'dashboard' 
-    });
-});
+// ==========================================
+// RUTE CRUD RUANGAN (MENGGUNAKAN CONTROLLER)
+// ==========================================
 
-// DAFTAR RUANGAN - Set currentPage: 'ruangan'
-router.get('/admin/ruangan', (req, res) => {
-    res.render('admin/ruangan', { 
-        currentPage: 'ruangan', 
-        ruangan: ruanganData 
-    });
-});
+router.get('/admin/dashboard', ruanganController.dashboard);
 
-// TAMBAH RUANGAN - Set currentPage: 'tambah'
-router.get('/admin/tambah-ruangan', (req, res) => {
-    res.render('admin/tambah_ruangan', { 
-        currentPage: 'tambah' 
-    });
-});
+// Daftar Ruangan
+router.get('/admin/ruangan', ruanganController.getAllRuangan);
 
-/**
- * Proses Simpan Ruangan Baru
- */
-router.post('/admin/tambah-ruangan', (req, res) => {
-    const { nama_ruangan, password_ruangan } = req.body;
+// Tambah Ruangan
+router.get('/admin/tambah-ruangan', ruanganController.viewTambah);
+router.post('/admin/tambah-ruangan', ruanganController.storeRuangan);
 
-    const newId = ruanganData.length > 0 ? Math.max(...ruanganData.map(r => r.id_ruangan)) + 1 : 1;
-    ruanganData.push({
-        id_ruangan: newId,
-        nama_ruangan: nama_ruangan,
-        password_ruangan: password_ruangan
-    });
+// Edit Ruangan
+router.get('/admin/edit-ruangan/:id', ruanganController.viewEdit);
+router.post('/admin/update-ruangan/:id', ruanganController.updateRuangan);
 
-    res.send("<script>alert('Ruangan berhasil ditambahkan!'); window.location='/admin/ruangan';</script>");
-});
-
-// EDIT RUANGAN - Set currentPage: 'ruangan' (karena bagian dari manajemen ruangan)
-router.get('/admin/edit-ruangan/:id', (req, res) => {
-    const { id } = req.params;
-    const ruangan = ruanganData.find(r => r.id_ruangan == id);
-    
-    if (!ruangan) return res.redirect('/admin/ruangan');
-
-    res.render('admin/edit_ruangan', { 
-        currentPage: 'ruangan', 
-        ruangan: ruangan 
-    });
-});
-
-/**
- * Proses Update Ruangan
- */
-router.post('/admin/update-ruangan/:id', (req, res) => {
-    const { id } = req.params;
-    const { nama_ruangan, password_ruangan } = req.body;
-    
-    const index = ruanganData.findIndex(r => r.id_ruangan == id);
-    if (index !== -1) {
-        ruanganData[index].nama_ruangan = nama_ruangan;
-        ruanganData[index].password_ruangan = password_ruangan;
-    }
-
-    res.send("<script>alert('Data ruangan berhasil diperbarui!'); window.location='/admin/ruangan';</script>");
-});
-
-// HAPUS RUANGAN
-router.get('/admin/hapus-ruangan/:id', (req, res) => {
-    const { id } = req.params;
-    ruanganData = ruanganData.filter(r => r.id_ruangan != id);
-    res.send("<script>alert('Ruangan berhasil dihapus!'); window.location='/admin/ruangan';</script>");
-});
+// Hapus Ruangan
+router.get('/admin/hapus-ruangan/:id', ruanganController.deleteRuangan);
 
 router.get('/admin/logout', (req, res) => {
     res.redirect('/admin/login');
