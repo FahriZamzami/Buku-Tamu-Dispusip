@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tamu Perpustakaan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            overflow: hidden; /* Mencegah scroll di desktop agar fokus pada card utama */
+        }
+        @media (max-width: 768px) {
+            body { overflow: auto; }
+        }
+    </style>
+</head>
+<body class="bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100 via-slate-50 to-white min-h-screen">
+
+<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-full mx-auto px-4 py-4">
+        <div class="bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(79,70,229,0.08)] rounded-[2rem] px-6 sm:px-10 py-3 flex justify-between items-center transition-all">
+            
+            <div class="flex items-center gap-4 sm:gap-6">
+                <a href="/" class="group p-2 text-gray-400 hover:text-indigo-600 hover:bg-white rounded-xl transition-all duration-300 shadow-sm hover:shadow-md border border-transparent hover:border-indigo-50" title="Kembali">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                
+                <div class="h-8 w-[1px] bg-gray-200 hidden xs:block"></div>
+
+                <div class="flex items-center gap-4">
+                    <div class="bg-indigo-600 shadow-lg shadow-indigo-100 p-2.5 rounded-2xl hidden md:flex">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+                            <span class="text-indigo-600 uppercase">Library</span>Guest
+                        </h1>
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-[0.3em] hidden sm:block mt-1">Management System</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="hidden lg:flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100 shadow-sm min-w-[220px]">
+                    <div class="flex h-2 w-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                    <div class="flex flex-col">
+                        <span id="current-date" class="text-[10px] font-black text-slate-400 uppercase tracking-tight leading-none mb-1">Memuat Tanggal...</span>
+                        <span id="current-time" class="text-[12px] font-bold text-indigo-600 uppercase tracking-widest leading-none">00:00:00</span>
+                    </div>
+                </div>
+
+                <a href="/admin/login" class="relative inline-flex items-center justify-center px-6 py-3 overflow-hidden font-bold text-indigo-600 transition duration-300 ease-out bg-indigo-50/50 rounded-2xl group hover:bg-indigo-600 hover:text-white shadow-sm border border-indigo-100/50">
+                    <span class="absolute inset-0 flex items-center justify-center w-full h-full text-white duration-300 -translate-x-full bg-indigo-600 group-hover:translate-x-0 ease">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                        </svg>
+                    </span>
+                    <span class="absolute flex items-center justify-center w-full h-full text-indigo-600 transition-all duration-300 transform group-hover:translate-x-full ease text-sm">Admin Area</span>
+                    <span class="relative invisible text-sm px-2">Admin Area</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+    function updateDateTime() {
+        const now = new Date();
+        const dateOptions = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        };
+        const timeOptions = { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: false 
+        };
+
+        const formattedDate = now.toLocaleDateString('id-ID', dateOptions);
+        const formattedTime = now.toLocaleTimeString('id-ID', timeOptions);
+
+        const dateEl = document.getElementById('current-date');
+        const timeEl = document.getElementById('current-time');
+
+        if(dateEl && timeEl) {
+            dateEl.innerText = formattedDate;
+            timeEl.innerText = formattedTime + ' WIB';
+        }
+    }
+
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+</script>
+
+<div class="h-15 sm:h-24"></div>
+
+<main class="max-w-7xl mx-auto p-4 sm:p-6">

@@ -1,0 +1,191 @@
+<%- include('../layouts/header') %>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<div class="fixed inset-0 bg-slate-50 -z-10"></div>
+
+<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ 
+    sidebarOpen: window.innerWidth > 768,
+    selectedRoom: 'all',
+    dateStart: '',
+    dateEnd: ''
+}">
+    
+    <%- include('./layouts/sidebar') %>
+
+    <main 
+        :class="sidebarOpen ? 'md:pl-72' : 'md:pl-24'" 
+        class="flex-grow w-full transition-all duration-500 ease-in-out px-4 md:px-8 pt-16 md:pt-20 pb-10 flex flex-col items-center">
+        
+        <div class="w-full max-w-[1600px] mx-auto">
+            
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 w-full">
+                <div class="flex items-center gap-4">
+                    <button @click="sidebarOpen = true" class="md:hidden p-3 bg-white shadow-sm border border-slate-200 rounded-2xl text-slate-600">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-none uppercase">Dashboard</h2>
+                        <p class="text-indigo-500 text-[10px] font-bold uppercase tracking-[0.2em] mt-2 hidden xs:block">Analytics Control Panel</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <div class="bg-white/80 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3 flex-grow sm:flex-grow-0 hover:border-violet-400 transition-colors">
+                        <input type="date" x-model="dateStart" class="text-[11px] font-bold text-slate-600 outline-none bg-transparent cursor-pointer">
+                        <span class="text-slate-300 text-xs font-bold">to</span>
+                        <input type="date" x-model="dateEnd" class="text-[11px] font-bold text-slate-600 outline-none bg-transparent cursor-pointer">
+                    </div>
+                    <button class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-6 py-3 rounded-2xl shadow-lg shadow-emerald-200 transition-all active:scale-95 text-[11px] uppercase tracking-widest flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 w-full">
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-[2.5rem] shadow-sm border border-white hover:shadow-xl hover:shadow-indigo-100 transition-all group h-full">
+                    <div class="flex justify-between items-start mb-4">
+                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Total Kunjungan</p>
+                        <div class="p-2.5 bg-indigo-50 rounded-2xl text-indigo-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        </div>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">1,284</span>
+                        <span class="text-emerald-500 text-[10px] font-bold mb-1 px-2 py-0.5 bg-emerald-50 rounded-full">↑ 12%</span>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-[2.5rem] shadow-sm border border-white hover:shadow-xl hover:shadow-violet-100 transition-all border-l-8 border-l-violet-500 h-full">
+                    <div class="flex justify-between items-start mb-4">
+                        <p class="text-[11px] font-black text-violet-500 uppercase tracking-[0.2em]">Terpopuler</p>
+                        <div class="p-2.5 bg-amber-50 rounded-2xl text-amber-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z" /></svg>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl md:text-3xl font-black text-slate-900 leading-none tracking-tighter uppercase">Ruangan 01</span>
+                        <div class="px-2 py-1 bg-violet-100 rounded-lg text-violet-700 text-[9px] font-black uppercase">458 Tamu</div>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-[2.5rem] shadow-sm border border-white hover:shadow-xl transition-all h-full">
+                    <div class="flex justify-between items-start mb-4">
+                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Rata-rata</p>
+                        <div class="p-2.5 bg-slate-50 rounded-2xl text-slate-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                        </div>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">42</span>
+                        <span class="text-slate-400 text-[10px] font-bold uppercase mb-1 tracking-widest">Tamu/Hari</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white mb-6 w-full">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-slate-50 pb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="p-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl text-white shadow-lg shadow-indigo-200">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        </div>
+                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-[0.3em]">Traffic Statistics</h3>
+                    </div>
+                    
+                    <select x-model="selectedRoom" class="w-full md:w-64 bg-slate-50 px-4 py-2.5 rounded-xl text-[11px] font-black text-slate-600 border border-slate-200 outline-none focus:border-violet-400 transition-all cursor-pointer appearance-none shadow-sm">
+                        <option value="all">Seluruh Ruangan</option>
+                        <option value="room1">Ruangan 01</option>
+                        <option value="room2">Ruangan 02</option>
+                    </select>
+                </div>
+
+                <div class="h-[350px] md:h-[450px] w-full">
+                    <canvas id="visitorChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    body { overflow-y: auto !important; }
+    
+    /* Memastikan transisi lebar kontainer halus saat sidebar berubah */
+    main {
+        will-change: padding-left;
+    }
+
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236366f1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 0.8rem;
+        padding-right: 2.5rem;
+    }
+</style>
+
+<script>
+    const ctx = document.getElementById('visitorChart').getContext('2d');
+    const visitorChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+            datasets: [{
+                label: 'Volume Pengunjung',
+                data: [65, 59, 80, 81, 56, 55, 40],
+                borderColor: '#4f46e5',
+                backgroundColor: (context) => {
+                    const chart = context.chart;
+                    const {ctx, canvas} = chart;
+                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, 'rgba(79, 70, 229, 0.2)');
+                    gradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
+                    return gradient;
+                },
+                fill: true,
+                tension: 0.4,
+                borderWidth: 4,
+                pointRadius: 6,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#4f46e5',
+                pointBorderWidth: 3,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleFont: { size: 13, family: 'Plus Jakarta Sans', weight: 'bold' },
+                    padding: 12,
+                    cornerRadius: 12,
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9', drawBorder: false },
+                    ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', font: { weight: 'bold', size: 11 } }
+                }
+            }
+        }
+    });
+
+    document.querySelector('select[x-model="selectedRoom"]').addEventListener('change', (e) => {
+        const newData = Array.from({ length: 7 }, () => Math.floor(Math.random() * 100));
+        visitorChart.data.datasets[0].data = newData;
+        visitorChart.update();
+    });
+</script>
+
+<%- include('../layouts/footer') %>
