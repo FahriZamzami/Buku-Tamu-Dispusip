@@ -13,11 +13,20 @@ let sequelize;
 if (config.use_env_variable) {
     sequelize = new Sequelize(process.env[config.use_env_variable], config);
 } else {
+    // Gunakan environment variable jika ada, jika tidak gunakan config.json
+    const dbConfig = {
+        ...config,
+        username: process.env.DB_USERNAME || config.username,
+        password: process.env.DB_PASSWORD !== undefined ? process.env.DB_PASSWORD : (config.password === null ? '' : config.password || ''),
+        database: process.env.DB_NAME || config.database,
+        host: process.env.DB_HOST || config.host
+    };
+    
     sequelize = new Sequelize(
-        config.database,
-        config.username,
-        config.password,
-        config
+        dbConfig.database,
+        dbConfig.username,
+        dbConfig.password,
+        dbConfig
     );
 }
 

@@ -26,10 +26,27 @@ const publicController = {
             `);
         }
 
-        // jika benar → masuk halaman buku tamu
-        res.render('public/guest', { 
-            id,
-            nama: room.nama_ruangan 
+        // Set session untuk verifikasi ruangan (initial session, akan di-extend di middleware)
+        if (!req.session.verifiedRuangan) {
+            req.session.verifiedRuangan = {};
+        }
+        req.session.verifiedRuangan[id] = true; // Initial flag
+        req.session.verifiedRuanganTime = Date.now();
+        
+        console.log(`[VerifyRuangan] Session set for room ${id}:`, {
+            verifiedRuangan: req.session.verifiedRuangan,
+            time: req.session.verifiedRuanganTime
+        });
+        
+        // Simpan session sebelum redirect
+        req.session.save((err) => {
+            if (err) {
+                console.error('Session save error:', err);
+                return res.redirect('/');
+            }
+            console.log(`[VerifyRuangan] Session saved, redirecting to /ruangan/${id}`);
+            // jika benar → redirect ke halaman buku tamu
+            res.redirect(`/ruangan/${id}`);
         });
     },
 
@@ -55,20 +72,39 @@ const publicController = {
             alamat
         });
 
-        // 🔥 KUNCI UTAMA: balik ke halaman guest yang sama
-        res.send(`
-            <script>
-                alert('Terima kasih, data kunjungan tersimpan!');
-                window.location='/ruangan/${id_ruangan}';
-            </script>
-        `);
+        // Set session untuk allow redirect setelah submit (hanya 10 detik, one-time access)
+        if (!req.session.verifiedRuangan) {
+            req.session.verifiedRuangan = {};
+        }
+        req.session.verifiedRuangan[id_ruangan] = 'extended'; // Extended flag untuk submit
+        req.session.verifiedRuanganTime = Date.now();
+
+        // Simpan session dan redirect
+        req.session.save((err) => {
+            if (err) {
+                console.error('Session save error:', err);
+            }
+            // 🔥 KUNCI UTAMA: balik ke halaman guest yang sama
+            res.send(`
+                <script>
+                    alert('Terima kasih, data kunjungan tersimpan!');
+                    window.location='/ruangan/${id_ruangan}';
+                </script>
+            `);
+        });
     },
 
     showGuest: async (req, res) => {
         const { id } = req.params;
 
+        // Middleware sudah handle verifikasi, tapi pastikan session sudah dihapus
+        // (karena middleware menghapus session setelah verifikasi pertama)
+        // Jadi jika sampai di sini, berarti sudah terverifikasi dan session sudah dihapus
+
         const room = await Ruangan.findByPk(id);
-        if (!room) return res.redirect('/');
+        if (!room) {
+            return res.redirect('/');
+        }
 
         res.render('public/guest', { 
             id,

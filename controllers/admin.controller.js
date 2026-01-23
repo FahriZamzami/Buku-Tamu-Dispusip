@@ -1,6 +1,7 @@
-const { ruangan: Ruangan, daftar_tamu: DaftarTamu } = require('../models');
+const { ruangan: Ruangan, daftar_tamu: DaftarTamu, user: User } = require('../models');
 const { Op, fn, col, literal } = require('sequelize');
 const ExcelJS = require('exceljs');
+const bcrypt = require('bcrypt');
 
 function toTitleCase(str) {
     return str
@@ -77,13 +78,45 @@ const adminController = {
             raw: false
         });
 
+        // Statistik berdasarkan Status Pengunjung
+        const statStatus = await DaftarTamu.findAll({
+            attributes: [
+                'status_pengunjung',
+                [fn('COUNT', col('id_daftar_tamu')), 'total']
+            ],
+            where: { ...whereDate, ...whereRoom },
+            group: ['status_pengunjung'],
+            order: [[literal('total'), 'DESC']],
+            raw: true
+        });
+
+        // Statistik berdasarkan Jenis Kelamin
+        const statJenisKelamin = await DaftarTamu.findAll({
+            attributes: [
+                'jenis_kelamin',
+                [fn('COUNT', col('id_daftar_tamu')), 'total']
+            ],
+            where: { ...whereDate, ...whereRoom },
+            group: ['jenis_kelamin'],
+            order: [[literal('total'), 'DESC']],
+            raw: true
+        });
+
+        // Convert chart data untuk JSON serialization
+        const chartData = chart.map(c => ({
+            day: c.get ? c.get('day') : c.day,
+            total: c.get ? c.get('total') : c.total
+        }));
+
         res.render('admin/dashboard', {
             total,
             populer,
-            chart,
+            chart: chartData,
             ruangan,
             rataRata,
             statRuangan,
+            statStatus,
+            statJenisKelamin,
             currentPage: 'dashboard'
         });
     },
@@ -143,6 +176,7 @@ const adminController = {
 
     getVisitorsByRoom: async (req, res) => {
         const { id } = req.params;
+        const { dateStart, dateEnd } = req.query;
         
         const ruangan = await Ruangan.findByPk(id);
         
@@ -150,8 +184,32 @@ const adminController = {
             return res.redirect('/admin/dashboard');
         }
 
+        // Build where condition untuk filter tanggal
+        const whereCondition = { id_ruangan: id };
+        
+        if (dateStart || dateEnd) {
+            const dateFilter = {};
+            
+            if (dateStart) {
+                // Mulai dari awal hari (00:00:00)
+                const startDate = new Date(dateStart + 'T00:00:00');
+                dateFilter[Op.gte] = startDate;
+            }
+            
+            if (dateEnd) {
+                // Sampai akhir hari (23:59:59)
+                const endDate = new Date(dateEnd + 'T23:59:59');
+                dateFilter[Op.lte] = endDate;
+            }
+            
+            // Jika ada filter tanggal, tambahkan ke whereCondition
+            if (Object.keys(dateFilter).length > 0) {
+                whereCondition.createdAt = dateFilter;
+            }
+        }
+
         const visitors = await DaftarTamu.findAll({
-            where: { id_ruangan: id },
+            where: whereCondition,
             include: [{
                 model: Ruangan,
                 attributes: ['nama_ruangan']
@@ -159,9 +217,55 @@ const adminController = {
             order: [['createdAt', 'DESC']]
         });
 
+        // Statistik untuk grafik - Tren harian (dengan filter tanggal)
+        const chartData = await DaftarTamu.findAll({
+            attributes: [
+                [fn('DATE', col('createdAt')), 'day'],
+                [fn('COUNT', col('id_daftar_tamu')), 'total']
+            ],
+            where: whereCondition,
+            group: [fn('DATE', col('createdAt'))],
+            order: [[fn('DATE', col('createdAt')), 'ASC']]
+        });
+
+        // Statistik berdasarkan Status (dengan filter tanggal)
+        const statStatus = await DaftarTamu.findAll({
+            attributes: [
+                'status_pengunjung',
+                [fn('COUNT', col('id_daftar_tamu')), 'total']
+            ],
+            where: whereCondition,
+            group: ['status_pengunjung'],
+            order: [[literal('total'), 'DESC']],
+            raw: true
+        });
+
+        // Statistik berdasarkan Jenis Kelamin (dengan filter tanggal)
+        const statJenisKelamin = await DaftarTamu.findAll({
+            attributes: [
+                'jenis_kelamin',
+                [fn('COUNT', col('id_daftar_tamu')), 'total']
+            ],
+            where: whereCondition,
+            group: ['jenis_kelamin'],
+            order: [[literal('total'), 'DESC']],
+            raw: true
+        });
+
+        // Convert chart data untuk JSON serialization
+        const chartDataFormatted = chartData.map(c => ({
+            day: c.get ? c.get('day') : c.day,
+            total: c.get ? c.get('total') : c.total
+        }));
+
         res.render('admin/kunjungan_ruangan', {
             ruangan,
             visitors,
+            chart: chartDataFormatted,
+            statStatus,
+            statJenisKelamin,
+            dateStart: dateStart || '',
+            dateEnd: dateEnd || '',
             currentPage: 'dashboard'
         });
     },
@@ -571,6 +675,58 @@ const adminController = {
         // Write to response
         await workbook.xlsx.write(res);
         res.end();
+    },
+
+    // Login Admin
+    login: async (req, res) => {
+        const { username, password } = req.body;
+
+        try {
+            const user = await User.findOne({
+                where: { username: username }
+            });
+
+            if (!user) {
+                return res.send("<script>alert('Username atau Password Salah!'); window.location='/admin/login';</script>");
+            }
+
+            // Compare password dengan bcrypt
+            const isValidPassword = await bcrypt.compare(password, user.password);
+
+            if (!isValidPassword) {
+                return res.send("<script>alert('Username atau Password Salah!'); window.location='/admin/login';</script>");
+            }
+
+            // Set session admin
+            req.session.isLoggedIn = true;
+            req.session.user = {
+                id: user.user_id,
+                username: user.username
+            };
+            
+            // Simpan session sebelum redirect
+            req.session.save((err) => {
+                if (err) {
+                    console.error('Session save error:', err);
+                    return res.send("<script>alert('Terjadi kesalahan saat login!'); window.location='/admin/login';</script>");
+                }
+                console.log('[Login] Admin session saved:', req.session.user);
+                res.redirect('/admin/dashboard');
+            });
+        } catch (error) {
+            console.error('Login error:', error);
+            res.send("<script>alert('Terjadi kesalahan saat login!'); window.location='/admin/login';</script>");
+        }
+    },
+
+    // Logout Admin
+    logout: (req, res) => {
+        req.session.destroy((err) => {
+            if (err) {
+                console.error('Logout error:', err);
+            }
+            res.redirect('/admin/login');
+        });
     }
 };
 

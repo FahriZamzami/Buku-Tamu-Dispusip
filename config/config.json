@@ -1,23 +1,26 @@
 {
   "development": {
     "username": "root",
-    "password": "",
+    "password": "Tarompa1",
     "database": "buku_tamu",
     "host": "127.0.0.1",
-    "dialect": "mysql"
+    "dialect": "mysql",
+    "logging": false
   },
   "test": {
     "username": "root",
-    "password": "",
+    "password": "Tarompa1",
     "database": "buku_tamu_test",
     "host": "127.0.0.1",
-    "dialect": "mysql"
+    "dialect": "mysql",
+    "logging": false
   },
   "production": {
     "username": "root",
-    "password": "",
+    "password": "Tarompa1",
     "database": "buku_tamu_prod",
     "host": "127.0.0.1",
-    "dialect": "mysql"
+    "dialect": "mysql",
+    "logging": false
   }
 }
