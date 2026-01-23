@@ -42,6 +42,15 @@ router.post('/admin/login', (req, res) => {
 
 router.get('/admin/dashboard', ruanganController.dashboard);
 
+// Data Kunjungan per Ruangan
+router.get('/admin/kunjungan-ruangan/:id', ruanganController.getVisitorsByRoom);
+
+// Export Excel per Ruangan
+router.get('/admin/export-ruangan/:id', ruanganController.exportRuanganToExcel);
+
+// Export Excel Semua Ruangan
+router.get('/admin/export-semua-ruangan', ruanganController.exportAllRuanganToExcel);
+
 // Daftar Ruangan
 router.get('/admin/ruangan', ruanganController.getAllRuangan);
 

@@ -1,0 +1,174 @@
+<%- include('../layouts/header') %>
+
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<div class="fixed inset-0 bg-slate-50 -z-10"></div>
+
+<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ sidebarOpen: window.innerWidth > 768 }">
+    
+    <%- include('./layouts/sidebar') %>
+
+    <main 
+        :class="sidebarOpen ? 'md:pl-72' : 'md:pl-24'" 
+        class="flex-grow w-full transition-all duration-500 ease-in-out px-4 md:px-8 pt-16 md:pt-20 pb-10 flex flex-col items-center">
+        
+        <div class="w-full max-w-[1600px] mx-auto">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+                <div class="flex items-center gap-4">
+                    <button @click="sidebarOpen = true" class="md:hidden p-3 bg-white shadow-sm border border-slate-200 rounded-2xl text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-none uppercase">Data Kunjungan</h2>
+                        <p class="text-indigo-500 text-[10px] font-bold uppercase tracking-[0.2em] mt-2">
+                            <%= ruangan.nama_ruangan %>
+                        </p>
+                    </div>
+                </div>
+
+                <a href="/admin/dashboard" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all active:scale-95 text-[11px] uppercase tracking-widest flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white w-full mb-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900 tracking-tight">
+                            <%= ruangan.nama_ruangan %>
+                        </h3>
+                        <p class="text-slate-500 text-sm font-bold">
+                            Total: <span class="text-indigo-600"><%= visitors.length %></span> pengunjung
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/50">
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">No</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Nama Pengunjung</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Jenis Kelamin</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Tujuan</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Lembaga</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Alamat</th>
+                                <th class="px-8 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Tanggal & Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            <% if (visitors.length > 0) { %>
+                                <% visitors.forEach((visitor, i) => { %>
+                                <tr class="hover:bg-indigo-50/30 transition-colors group">
+                                    <td class="px-8 py-6">
+                                        <span class="text-xs font-bold text-slate-400">#<%= i + 1 %></span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-black text-xs">
+                                                <%= visitor.nama_pengunjung ? visitor.nama_pengunjung.charAt(0).toUpperCase() : '?' %>
+                                            </div>
+                                            <span class="font-black text-slate-700 tracking-tight text-sm">
+                                                <%= visitor.nama_pengunjung || '-' %>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <span class="text-sm font-bold text-slate-600">
+                                            <%= visitor.jenis_kelamin || '-' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <span class="px-3 py-1 rounded-lg text-[11px] font-bold 
+                                            <%= visitor.status_pengunjung === 'Mahasiswa' ? 'bg-blue-100 text-blue-700' : 
+                                                visitor.status_pengunjung === 'Dosen' ? 'bg-purple-100 text-purple-700' : 
+                                                visitor.status_pengunjung === 'Umum' ? 'bg-green-100 text-green-700' : 
+                                                'bg-slate-100 text-slate-700' %>">
+                                            <%= visitor.status_pengunjung || '-' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <span class="text-sm font-bold text-slate-600">
+                                            <%= visitor.tujuan || '-' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <span class="text-sm font-bold text-slate-600">
+                                            <%= visitor.lembaga || '-' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <span class="text-sm font-bold text-slate-500">
+                                            <%= visitor.alamat || '-' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6">
+                                        <div class="flex flex-col">
+                                            <span class="text-xs font-bold text-slate-600">
+                                                <%= new Date(visitor.createdAt).toLocaleDateString('id-ID', { 
+                                                    day: '2-digit', 
+                                                    month: 'short', 
+                                                    year: 'numeric' 
+                                                }) %>
+                                            </span>
+                                            <span class="text-[10px] font-bold text-slate-400 mt-1">
+                                                <%= new Date(visitor.createdAt).toLocaleTimeString('id-ID', { 
+                                                    hour: '2-digit', 
+                                                    minute: '2-digit' 
+                                                }) %>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="8" class="px-8 py-20 text-center">
+                                        <div class="flex flex-col items-center gap-4">
+                                            <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                                </svg>
+                                            </div>
+                                            <p class="text-slate-400 font-bold uppercase tracking-widest text-xs">Belum ada data kunjungan</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<style>
+    body { overflow-y: auto !important; }
+    /* Custom Scrollbar untuk Table */
+    .overflow-x-auto::-webkit-scrollbar {
+        height: 6px;
+    }
+    .overflow-x-auto::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+</style>
+
+<%- include('../layouts/footer') %>

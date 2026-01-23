@@ -37,10 +37,10 @@
                         <span class="text-slate-300 text-xs font-bold">to</span>
                         <input type="date" x-model="dateEnd" class="text-[11px] font-bold text-slate-600 outline-none bg-transparent cursor-pointer">
                     </div>
-                    <button class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-6 py-3 rounded-2xl shadow-lg shadow-emerald-200 transition-all active:scale-95 text-[11px] uppercase tracking-widest flex items-center gap-2">
+                    <a href="/admin/export-semua-ruangan" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-6 py-3 rounded-2xl shadow-lg shadow-emerald-200 transition-all active:scale-95 text-[11px] uppercase tracking-widest flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-                        <span>Export</span>
-                    </button>
+                        <span>Export Semua</span>
+                    </a>
                 </div>
             </div>
 
@@ -109,20 +109,47 @@
                                 <th class="py-3">No</th>
                                 <th class="py-3">Nama Ruangan</th>
                                 <th class="py-3">Total Kunjungan</th>
+                                <th class="py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <% if (statRuangan.length > 0) { %>
                                 <% statRuangan.forEach((r, i) => { %>
+                                <% if (r.ruangan) { %>
+                                <tr class="border-b last:border-0 hover:bg-indigo-50 cursor-pointer transition-colors group" onclick="window.location.href='/admin/kunjungan-ruangan/<%= r.id_ruangan %>'">
+                                    <td class="py-3 font-bold text-slate-500"><%= i + 1 %></td>
+                                    <td class="py-3 font-black text-slate-800">
+                                        <div class="flex items-center gap-2">
+                                            <%= r.ruangan.nama_ruangan %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 font-bold text-indigo-600 group-hover:text-indigo-700 transition-colors"><%= r.get('total') %> tamu</td>
+                                    <td class="py-3 text-right">
+                                        <a href="/admin/export-ruangan/<%= r.id_ruangan %>" 
+                                           onclick="event.stopPropagation();" 
+                                           title="Export Excel"
+                                           class="inline-flex items-center justify-center p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                            </svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <% } else { %>
                                 <tr class="border-b last:border-0 hover:bg-slate-50">
                                     <td class="py-3 font-bold text-slate-500"><%= i + 1 %></td>
-                                    <td class="py-3 font-black text-slate-800"><%= r.ruangan ? r.ruangan.nama_ruangan : 'Ruangan Terhapus' %></td>
+                                    <td class="py-3 font-black text-slate-800">Ruangan Terhapus</td>
                                     <td class="py-3 font-bold text-indigo-600"><%= r.get('total') %> tamu</td>
+                                    <td class="py-3 text-right">-</td>
                                 </tr>
+                                <% } %>
                                 <% }) %>
                             <% } else { %>
                                 <tr>
-                                    <td colspan="3" class="py-6 text-center text-slate-400 font-bold">
+                                    <td colspan="4" class="py-6 text-center text-slate-400 font-bold">
                                         Belum ada data kunjungan
                                     </td>
                                 </tr>
