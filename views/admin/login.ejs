@@ -3,9 +3,7 @@
 <div class="fixed inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-slate-200 via-white to-indigo-100/50 -z-10"></div>
 
 <main class="min-h-screen flex flex-col items-center p-4 pt-6 md:pt-10 overflow-hidden">
-    
     <div class="w-full max-w-md transition-all duration-500">
-        
         <div class="mt-4 bg-white/70 backdrop-blur-2xl rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-white p-8 md:p-10 relative overflow-hidden group">
             
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-colors duration-700"></div>
@@ -20,29 +18,18 @@
                 <p class="text-slate-500 text-xs font-medium mt-1">Masuk untuk mengelola sistem</p>
             </div>
 
-            <form action="/admin/login" method="POST" class="space-y-3.5 relative z-10">
-                
+            <form id="loginForm" action="/admin/login" method="POST" class="space-y-3.5 relative z-10">
                 <div class="group space-y-1">
                     <label class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2 group-focus-within:text-indigo-600 transition-colors">Username</label>
-                    <input type="text" name="username" required autofocus
-                        class="w-full px-5 py-3 rounded-xl border-2 border-slate-50 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 transition-all outline-none text-slate-700 font-bold text-sm"
-                        placeholder="Username">
+                    <input type="text" name="username" required autofocus class="w-full px-5 py-3 rounded-xl border-2 border-slate-50 bg-slate-50/50 focus:bg-white focus:border-indigo-500 transition-all outline-none text-slate-700 font-bold text-sm" placeholder="Username">
                 </div>
-
                 <div class="group space-y-1">
                     <label class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2 group-focus-within:text-indigo-600 transition-colors">Password</label>
-                    <input type="password" name="password" required
-                        class="w-full px-5 py-3 rounded-xl border-2 border-slate-50 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 transition-all outline-none text-slate-700 font-bold text-sm tracking-widest"
-                        placeholder="••••••••">
+                    <input type="password" name="password" required class="w-full px-5 py-3 rounded-xl border-2 border-slate-50 bg-slate-50/50 focus:bg-white focus:border-indigo-500 transition-all outline-none text-slate-700 font-bold text-sm tracking-widest" placeholder="••••••••">
                 </div>
-
                 <div class="pt-3">
-                    <button type="submit" 
-                        class="w-full bg-slate-900 text-white font-black py-3.5 rounded-xl shadow-md hover:bg-indigo-600 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-[11px] tracking-widest uppercase">
+                    <button type="submit" class="w-full bg-slate-900 text-white font-black py-3.5 rounded-xl shadow-md hover:bg-indigo-600 transition-all flex items-center justify-center gap-2 text-[11px] tracking-widest uppercase">
                         <span>Sign In</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
                     </button>
                 </div>
             </form>
@@ -56,9 +43,85 @@
                 </a>
             </div>
         </div>
-
-        <p class="mt-6 text-center text-[9px] text-slate-400 font-black uppercase tracking-[0.5em] pointer-events-none">Secure Admin Portal</p>
     </div>
 </main>
+
+<div id="successLoginModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[2.5rem] shadow-2xl border border-white p-8 text-center transform transition-all scale-95 opacity-0 duration-300" id="successCard">
+            <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">Login Berhasil!</h3>
+            <p class="text-slate-500 text-sm font-medium mb-6">Selamat datang kembali, Admin.</p>
+        </div>
+    </div>
+</div>
+
+<div id="errorLoginModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[2.5rem] shadow-2xl border border-white p-8 text-center transform transition-all scale-95 opacity-0 duration-300" id="errorCard">
+            <div class="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">Login Gagal</h3>
+            <p class="text-slate-500 text-sm font-medium mb-8">Username atau password yang Anda masukkan salah.</p>
+            <button onclick="toggleErrorModal(false)" class="w-full py-3.5 bg-slate-900 hover:bg-indigo-600 text-white font-bold rounded-xl transition-all">
+                Coba Lagi
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSuccessModal(show) {
+        const modal = document.getElementById('successLoginModal');
+        const card = document.getElementById('successCard');
+        if(show) {
+            modal.classList.remove('hidden');
+            setTimeout(() => { card.classList.remove('scale-95', 'opacity-0'); card.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+    }
+
+    function toggleErrorModal(show) {
+        const modal = document.getElementById('errorLoginModal');
+        const card = document.getElementById('errorCard');
+        if(show) {
+            modal.classList.remove('hidden');
+            setTimeout(() => { card.classList.remove('scale-95', 'opacity-0'); card.classList.add('scale-100', 'opacity-100'); }, 10);
+        } else {
+            card.classList.add('scale-95', 'opacity-0'); card.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+    }
+
+    document.getElementById('loginForm').onsubmit = async function(e) {
+        e.preventDefault();
+        const formData = new URLSearchParams(new FormData(this));
+        
+        try {
+            const response = await fetch('/admin/login', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            });
+
+            if (response.ok) {
+                toggleSuccessModal(true);
+                setTimeout(() => { window.location.href = '/admin/dashboard'; }, 1500);
+            } else {
+                toggleErrorModal(true);
+            }
+        } catch (error) {
+            toggleErrorModal(true);
+        }
+    };
+</script>
 
 <%- include('../layouts/footer') %>

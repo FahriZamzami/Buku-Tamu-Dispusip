@@ -176,97 +176,72 @@ const adminController = {
 
     getVisitorsByRoom: async (req, res) => {
         const { id } = req.params;
-        const { dateStart, dateEnd } = req.query;
+        let { dateStart, dateEnd, page } = req.query; 
         
-        const ruangan = await Ruangan.findByPk(id);
-        
-        if (!ruangan) {
-            return res.redirect('/admin/dashboard');
-        }
+        const limit = 10; 
+        const currentPage = parseInt(page) || 1;
+        const offset = (currentPage - 1) * limit;
 
-        // Build where condition untuk filter tanggal
+        const ruangan = await Ruangan.findByPk(id);
+        if (!ruangan) return res.redirect('/admin/dashboard');
+
         const whereCondition = { id_ruangan: id };
         
-        if (dateStart || dateEnd) {
-            const dateFilter = {};
-            
-            if (dateStart) {
-                // Mulai dari awal hari (00:00:00)
-                const startDate = new Date(dateStart + 'T00:00:00');
-                dateFilter[Op.gte] = startDate;
-            }
-            
-            if (dateEnd) {
-                // Sampai akhir hari (23:59:59)
-                const endDate = new Date(dateEnd + 'T23:59:59');
-                dateFilter[Op.lte] = endDate;
-            }
-            
-            // Jika ada filter tanggal, tambahkan ke whereCondition
-            if (Object.keys(dateFilter).length > 0) {
-                whereCondition.createdAt = dateFilter;
-            }
+        // Logika Filter (Hanya jika Admin mengisi filter)
+        if (dateStart && dateEnd) {
+            whereCondition.createdAt = {
+                [Op.between]: [new Date(dateStart + 'T00:00:00'), new Date(dateEnd + 'T23:59:59')]
+            };
         }
 
-        const visitors = await DaftarTamu.findAll({
+        // Ambil data dengan findAndCountAll
+        const { count, rows: visitors } = await DaftarTamu.findAndCountAll({
             where: whereCondition,
-            include: [{
-                model: Ruangan,
-                attributes: ['nama_ruangan']
-            }],
-            order: [['createdAt', 'DESC']]
+            include: [{ model: Ruangan, attributes: ['nama_ruangan'] }],
+            order: [['createdAt', 'DESC']],
+            limit: limit,
+            offset: offset
         });
 
-        // Statistik untuk grafik - Tren harian (dengan filter tanggal)
+        const totalPages = Math.ceil(count / limit);
+
+        // Statistik (Gunakan data tanpa limit untuk grafik)
         const chartData = await DaftarTamu.findAll({
-            attributes: [
-                [fn('DATE', col('createdAt')), 'day'],
-                [fn('COUNT', col('id_daftar_tamu')), 'total']
-            ],
+            attributes: [[fn('DATE', col('createdAt')), 'day'], [fn('COUNT', col('id_daftar_tamu')), 'total']],
             where: whereCondition,
             group: [fn('DATE', col('createdAt'))],
             order: [[fn('DATE', col('createdAt')), 'ASC']]
         });
 
-        // Statistik berdasarkan Status (dengan filter tanggal)
         const statStatus = await DaftarTamu.findAll({
-            attributes: [
-                'status_pengunjung',
-                [fn('COUNT', col('id_daftar_tamu')), 'total']
-            ],
+            attributes: ['status_pengunjung', [fn('COUNT', col('id_daftar_tamu')), 'total']],
             where: whereCondition,
             group: ['status_pengunjung'],
-            order: [[literal('total'), 'DESC']],
             raw: true
         });
 
-        // Statistik berdasarkan Jenis Kelamin (dengan filter tanggal)
         const statJenisKelamin = await DaftarTamu.findAll({
-            attributes: [
-                'jenis_kelamin',
-                [fn('COUNT', col('id_daftar_tamu')), 'total']
-            ],
+            attributes: ['jenis_kelamin', [fn('COUNT', col('id_daftar_tamu')), 'total']],
             where: whereCondition,
             group: ['jenis_kelamin'],
-            order: [[literal('total'), 'DESC']],
             raw: true
         });
 
-        // Convert chart data untuk JSON serialization
-        const chartDataFormatted = chartData.map(c => ({
-            day: c.get ? c.get('day') : c.day,
-            total: c.get ? c.get('total') : c.total
-        }));
+        const today = new Date().toISOString().split('T')[0];
 
         res.render('admin/kunjungan_ruangan', {
             ruangan,
-            visitors,
-            chart: chartDataFormatted,
+            visitors,   // Ini hanya berisi 3 data jika di page 2
+            count,      // Ini berisi total 13
+            totalPages,
+            currentPage,
+            chart: chartData.map(c => ({ day: c.get ? c.get('day') : c.day, total: c.get ? c.get('total') : c.total })),
             statStatus,
             statJenisKelamin,
-            dateStart: dateStart || '',
-            dateEnd: dateEnd || '',
-            currentPage: 'dashboard'
+            dateStart: dateStart || "", 
+            dateEnd: dateEnd || "",
+            isFiltered: !!(dateStart && dateEnd),
+            currentPageNav: 'dashboard'
         });
     },
 
@@ -686,15 +661,17 @@ const adminController = {
                 where: { username: username }
             });
 
+            // Jika user tidak ditemukan, kirim status 401 (Unauthorized)
             if (!user) {
-                return res.send("<script>alert('Username atau Password Salah!'); window.location='/admin/login';</script>");
+                return res.sendStatus(401);
             }
 
             // Compare password dengan bcrypt
             const isValidPassword = await bcrypt.compare(password, user.password);
 
+            // Jika password salah, kirim status 401
             if (!isValidPassword) {
-                return res.send("<script>alert('Username atau Password Salah!'); window.location='/admin/login';</script>");
+                return res.sendStatus(401);
             }
 
             // Set session admin
@@ -704,18 +681,20 @@ const adminController = {
                 username: user.username
             };
             
-            // Simpan session sebelum redirect
+            // Simpan session sebelum mengirim respon
             req.session.save((err) => {
                 if (err) {
                     console.error('Session save error:', err);
-                    return res.send("<script>alert('Terjadi kesalahan saat login!'); window.location='/admin/login';</script>");
+                    return res.sendStatus(500); // Internal Server Error
                 }
                 console.log('[Login] Admin session saved:', req.session.user);
-                res.redirect('/admin/dashboard');
+                
+                // Kirim status 200 (OK) agar AJAX di client memunculkan popup sukses
+                res.sendStatus(200);
             });
         } catch (error) {
             console.error('Login error:', error);
-            res.send("<script>alert('Terjadi kesalahan saat login!'); window.location='/admin/login';</script>");
+            res.sendStatus(500);
         }
     },
 

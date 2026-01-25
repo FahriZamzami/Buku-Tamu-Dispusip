@@ -52,46 +52,35 @@ const publicController = {
 
     // 3. Simpan buku tamu
     saveGuest: async (req, res) => {
-        const {
-            id_ruangan,
-            nama,
-            jk,
-            kategori,
-            keperluan,
-            lembaga,
-            alamat
-        } = req.body;
+        try {
+            const { id_ruangan, nama, jk, kategori, keperluan, lembaga, alamat } = req.body;
 
-        await DaftarTamu.create({
-            id_ruangan,
-            nama_pengunjung: nama,
-            jenis_kelamin: jk,
-            status_pengunjung: kategori,
-            tujuan: keperluan,
-            lembaga,
-            alamat
-        });
+            await DaftarTamu.create({
+                id_ruangan,
+                nama_pengunjung: nama,
+                jenis_kelamin: jk,
+                status_pengunjung: kategori,
+                tujuan: keperluan,
+                lembaga,
+                alamat
+            });
 
-        // Set session untuk allow redirect setelah submit (hanya 10 detik, one-time access)
-        if (!req.session.verifiedRuangan) {
-            req.session.verifiedRuangan = {};
-        }
-        req.session.verifiedRuangan[id_ruangan] = 'extended'; // Extended flag untuk submit
-        req.session.verifiedRuanganTime = Date.now();
-
-        // Simpan session dan redirect
-        req.session.save((err) => {
-            if (err) {
-                console.error('Session save error:', err);
+            // Set session tetap dilakukan
+            if (!req.session.verifiedRuangan) {
+                req.session.verifiedRuangan = {};
             }
-            // 🔥 KUNCI UTAMA: balik ke halaman guest yang sama
-            res.send(`
-                <script>
-                    alert('Terima kasih, data kunjungan tersimpan!');
-                    window.location='/ruangan/${id_ruangan}';
-                </script>
-            `);
-        });
+            req.session.verifiedRuangan[id_ruangan] = 'extended';
+            req.session.verifiedRuanganTime = Date.now();
+
+            req.session.save((err) => {
+                if (err) console.error('Session save error:', err);
+                // Kirim status sukses (tanpa script alert)
+                res.sendStatus(200); 
+            });
+        } catch (error) {
+            console.error(error);
+            res.sendStatus(500);
+        }
     },
 
     showGuest: async (req, res) => {

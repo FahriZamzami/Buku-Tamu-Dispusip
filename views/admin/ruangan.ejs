@@ -4,7 +4,8 @@
 
 <div class="fixed inset-0 bg-slate-50 -z-10"></div>
 
-<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ sidebarOpen: window.innerWidth > 768 }">
+<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ 
+    sidebarOpen: window.innerWidth > 768 }">
     
     <%- include('./layouts/sidebar') %>
 
@@ -52,9 +53,6 @@
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-black text-xs">
-                                            R
-                                        </div>
                                         <span class="font-black text-slate-700 tracking-tight text-sm"><%= row.nama_ruangan %></span>
                                     </div>
                                 </td>

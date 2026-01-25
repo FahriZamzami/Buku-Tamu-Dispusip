@@ -48,7 +48,7 @@
                         <span class="text-4xl font-black text-slate-900 leading-none tracking-tighter">
                             <%= total %>
                         </span>
-                        <span class="text-emerald-500 text-[10px] font-bold mb-1 px-2 py-0.5 bg-emerald-50 rounded-full">↑ 12%</span>
+                        <span class="text-slate-400 text-[10px] font-bold uppercase mb-1 tracking-widest">Kunjungan</span>   
                     </div>
                 </div>
 
@@ -101,7 +101,7 @@
                                 <th class="py-3">No</th>
                                 <th class="py-3">Nama Ruangan</th>
                                 <th class="py-3">Total Kunjungan</th>
-                                <th class="py-3 text-right">Aksi</th>
+                                <th class="py-3 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -119,11 +119,12 @@
                                         </div>
                                     </td>
                                     <td class="py-3 font-bold text-indigo-600 group-hover:text-indigo-700 transition-colors"><%= r.get('total') %> tamu</td>
-                                    <td class="py-3 text-right">
+                                    <td class="py-3 text-center">
                                         <a href="/admin/export-ruangan/<%= r.id_ruangan %>" 
                                            onclick="event.stopPropagation();" 
                                            title="Export Excel"
                                            class="inline-flex items-center justify-center p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
+                                           <span class="text-sm font-bold">Export   </span>
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                             </svg>

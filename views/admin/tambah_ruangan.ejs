@@ -4,7 +4,8 @@
 
 <div class="fixed inset-0 bg-slate-50 -z-10"></div>
 
-<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ sidebarOpen: window.innerWidth > 768 }">
+<div class="min-h-screen w-full flex overflow-x-hidden" x-data="{ 
+    sidebarOpen: window.innerWidth > 768}">
     <%- include('./layouts/sidebar') %>
 
     <main :class="sidebarOpen ? 'md:pl-72' : 'md:pl-24'" class="flex-grow w-full transition-all duration-500 px-4 md:px-8 pt-16 md:pt-20 pb-10 flex flex-col items-center">
