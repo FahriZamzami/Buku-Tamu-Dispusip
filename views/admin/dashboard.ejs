@@ -120,15 +120,15 @@
                                     </td>
                                     <td class="py-3 font-bold text-indigo-600 group-hover:text-indigo-700 transition-colors"><%= r.get('total') %> tamu</td>
                                     <td class="py-3 text-center">
-                                        <a href="/admin/export-ruangan/<%= r.id_ruangan %>" 
-                                           onclick="event.stopPropagation();" 
-                                           title="Export Excel"
-                                           class="inline-flex items-center justify-center p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
-                                           <span class="text-sm font-bold">Export   </span>
+                                        <button 
+                                            onclick="event.stopPropagation(); openExportModal('<%= r.id_ruangan %>', '<%= r.ruangan.nama_ruangan %>')"
+                                            title="Export Excel"
+                                            class="inline-flex items-center justify-center p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
+                                            <span class="text-sm font-bold mr-1">Export</span>
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                             </svg>
-                                        </a>
+                                        </button>
                                     </td>
                                 </tr>
                                 <% } else { %>
@@ -152,7 +152,6 @@
                 </div>
             </div>
 
-            <!-- Grafik Tren Kunjungan Harian -->
             <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white mb-6 w-full mt-8">
                 <div class="flex items-center gap-4 mb-4">
                         <div class="p-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl text-white shadow-lg shadow-indigo-200">
@@ -168,9 +167,7 @@
                 </div>
             </div>
 
-            <!-- Grid Grafik Statistik -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
-                <!-- Grafik Distribusi Ruangan (Doughnut Chart) -->
                 <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white">
                     <div class="flex items-center gap-4 mb-4">
                         <div class="p-2.5 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl text-white shadow-lg shadow-amber-200">
@@ -186,7 +183,6 @@
                     </div>
                 </div>
 
-                <!-- Grafik Status Pengunjung (Bar Chart) -->
                 <div class="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white">
                     <div class="flex items-center gap-4 mb-4">
                         <div class="p-2.5 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl text-white shadow-lg shadow-violet-200">
@@ -204,6 +200,63 @@
             </div>
         </div>
     </main>
+</div>
+
+<div id="exportModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" onclick="closeExportModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl border border-white p-8 transform transition-all scale-95 opacity-0 duration-300" id="exportCard">
+            
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h2m3 3l-3-3m3 3l-3 3M6 21h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">Export Data</h3>
+                <p class="text-slate-500 text-xs font-bold mt-1" id="exportRoomName">Nama Ruangan</p>
+            </div>
+
+            <form id="exportForm" method="GET" action="" class="space-y-6">
+                
+                <div class="flex p-1 bg-slate-100 rounded-xl">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="all" class="peer sr-only" checked onchange="toggleDateInputs(false)">
+                        <div class="py-2.5 text-center text-xs font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm transition-all">
+                            Semua Data
+                        </div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="custom" class="peer sr-only" onchange="toggleDateInputs(true)">
+                        <div class="py-2.5 text-center text-xs font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm transition-all">
+                            Rentang Tanggal
+                        </div>
+                    </label>
+                </div>
+
+                <div id="dateInputs" class="space-y-4 hidden transition-all duration-300">
+                    <div class="group space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Dari Tanggal</label>
+                        <input type="date" name="startDate" class="w-full px-4 py-3 rounded-xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-indigo-500 outline-none text-slate-700 text-sm font-bold">
+                    </div>
+                    <div class="group space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Sampai Tanggal</label>
+                        <input type="date" name="endDate" class="w-full px-4 py-3 rounded-xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-indigo-500 outline-none text-slate-700 text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 rounded-xl shadow-lg shadow-emerald-200 transition-all active:scale-95 text-xs uppercase tracking-widest">
+                        Download Excel
+                    </button>
+                    <button type="button" onclick="closeExportModal()" class="px-6 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-all text-xs uppercase tracking-widest">
+                        Batal
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
 </div>
 
 <style>
@@ -298,9 +351,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { 
-                        display: false 
-                    },
+                    legend: { display: false },
                     tooltip: {
                         backgroundColor: '#1e293b',
                         titleFont: { size: 12, family: 'Plus Jakarta Sans', weight: 'bold' },
@@ -318,55 +369,31 @@
                     y: {
                         beginAtZero: true,
                         grid: { color: '#f1f5f9', drawBorder: false },
-                        ticks: { 
-                            color: '#94a3b8', 
-                            font: { weight: 'bold', size: 10 },
-                            stepSize: 1
-                        }
+                        ticks: { color: '#94a3b8', font: { weight: 'bold', size: 10 }, stepSize: 1 }
                     },
                     x: {
                         grid: { display: false },
-                        ticks: { 
-                            color: '#94a3b8', 
-                            font: { weight: 'bold', size: 10 },
-                            maxRotation: 45,
-                            minRotation: 45
-                        }
+                        ticks: { color: '#94a3b8', font: { weight: 'bold', size: 10 }, maxRotation: 45, minRotation: 45 }
                     }
                 }
             }
         });
     }
 
-    // 2. DOUGHNUT CHART - Distribusi Kunjungan per Ruangan
+    // 2. DOUGHNUT CHART
     const doughnutCtx = document.getElementById('doughnutChartRuangan');
     if (doughnutCtx && statRuanganData.length > 0) {
         const doughnutChartRuangan = new Chart(doughnutCtx, {
             type: 'doughnut',
             data: {
                 labels: statRuanganData.map(r => {
-                    if (r.ruangan && r.ruangan.nama_ruangan) {
-                        return r.ruangan.nama_ruangan;
-                    }
-                    if (r.ruangan && typeof r.ruangan.get === 'function') {
-                        return r.ruangan.get('nama_ruangan') || 'Ruangan Terhapus';
-                    }
+                    if (r.ruangan && r.ruangan.nama_ruangan) return r.ruangan.nama_ruangan;
+                    if (r.ruangan && typeof r.ruangan.get === 'function') return r.ruangan.get('nama_ruangan') || 'Ruangan Terhapus';
                     return 'Ruangan Terhapus';
                 }),
                 datasets: [{
                     data: statRuanganData.map(r => getTotalFromStatRuangan(r)),
-                    backgroundColor: [
-                        '#4f46e5',
-                        '#10b981',
-                        '#f59e0b',
-                        '#ec4899',
-                        '#8b5cf6',
-                        '#3b82f6',
-                        '#f97316',
-                        '#06b6d4',
-                        '#84cc16',
-                        '#ef4444'
-                    ],
+                    backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#3b82f6', '#f97316', '#06b6d4', '#84cc16', '#ef4444'],
                     borderWidth: 3,
                     borderColor: '#ffffff'
                 }]
@@ -375,16 +402,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 15,
-                            font: { size: 10, family: 'Plus Jakarta Sans', weight: 'bold' },
-                            color: '#64748b',
-                            usePointStyle: true,
-                            pointStyle: 'circle'
-                        }
-                    },
+                    legend: { position: 'bottom', labels: { padding: 15, font: { size: 10, family: 'Plus Jakarta Sans', weight: 'bold' }, color: '#64748b', usePointStyle: true, pointStyle: 'circle' } },
                     tooltip: {
                         backgroundColor: '#1e293b',
                         titleFont: { size: 12, family: 'Plus Jakarta Sans', weight: 'bold' },
@@ -404,7 +422,7 @@
         });
     }
 
-    // 3. BAR CHART - Status Pengunjung
+    // 3. BAR CHART
     const barStatusCtx = document.getElementById('barChartStatus');
     if (barStatusCtx && statStatusData.length > 0) {
         const barChartStatus = new Chart(barStatusCtx, {
@@ -414,18 +432,8 @@
                 datasets: [{
                     label: 'Jumlah Pengunjung',
                     data: statStatusData.map(s => parseInt(s.total)),
-                    backgroundColor: [
-                        'rgba(59, 130, 246, 0.8)',
-                        'rgba(139, 92, 246, 0.8)',
-                        'rgba(16, 185, 129, 0.8)',
-                        'rgba(107, 114, 128, 0.8)'
-                    ],
-                    borderColor: [
-                        '#3b82f6',
-                        '#8b5cf6',
-                        '#10b981',
-                        '#6b7280'
-                    ],
+                    backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(139, 92, 246, 0.8)', 'rgba(16, 185, 129, 0.8)', 'rgba(107, 114, 128, 0.8)'],
+                    borderColor: ['#3b82f6', '#8b5cf6', '#10b981', '#6b7280'],
                     borderWidth: 2,
                     borderRadius: 8,
                     borderSkipped: false
@@ -443,33 +451,79 @@
                         padding: 10,
                         cornerRadius: 8,
                         displayColors: true,
-                        callbacks: {
-                            label: (context) => `${context.parsed.y} pengunjung`
-                        }
+                        callbacks: { label: (context) => `${context.parsed.y} pengunjung` }
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
                         grid: { color: '#f1f5f9', drawBorder: false },
-                        ticks: { 
-                            color: '#94a3b8', 
-                            font: { weight: 'bold', size: 10 },
-                            stepSize: 1
-                        }
+                        ticks: { color: '#94a3b8', font: { weight: 'bold', size: 10 }, stepSize: 1 }
                     },
                     x: {
                         grid: { display: false },
-                        ticks: { 
-                            color: '#94a3b8', 
-                            font: { weight: 'bold', size: 10 }
-                        }
+                        ticks: { color: '#94a3b8', font: { weight: 'bold', size: 10 } }
                     }
                 }
             }
         });
     }
 
+    // FUNGSI UNTUK MODAL EXPORT
+    function openExportModal(id, namaRuangan) {
+        const modal = document.getElementById('exportModal');
+        const card = document.getElementById('exportCard');
+        const form = document.getElementById('exportForm');
+        const title = document.getElementById('exportRoomName');
+
+        // Set action URL form dan nama ruangan
+        form.action = `/admin/export-ruangan/${id}`;
+        title.textContent = namaRuangan;
+
+        // Reset form state
+        document.querySelector('input[name="type"][value="all"]').checked = true;
+        toggleDateInputs(false);
+        
+        // Set default date hari ini
+        const today = new Date().toISOString().split('T')[0];
+        form.querySelector('input[name="startDate"]').value = today;
+        form.querySelector('input[name="endDate"]').value = today;
+
+        // Tampilkan modal dengan animasi
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            card.classList.remove('scale-95', 'opacity-0');
+            card.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    function closeExportModal() {
+        const modal = document.getElementById('exportModal');
+        const card = document.getElementById('exportCard');
+
+        card.classList.remove('scale-100', 'opacity-100');
+        card.classList.add('scale-95', 'opacity-0');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    function toggleDateInputs(show) {
+        const inputs = document.getElementById('dateInputs');
+        const startInput = document.querySelector('input[name="startDate"]');
+        const endInput = document.querySelector('input[name="endDate"]');
+
+        if (show) {
+            inputs.classList.remove('hidden');
+            startInput.required = true;
+            endInput.required = true;
+        } else {
+            inputs.classList.add('hidden');
+            startInput.required = false;
+            endInput.required = false;
+        }
+    }
 </script>
 
 <%- include('../layouts/footer') %>

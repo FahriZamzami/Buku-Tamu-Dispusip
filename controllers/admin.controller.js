@@ -247,6 +247,7 @@ const adminController = {
 
     exportRuanganToExcel: async (req, res) => {
         const { id } = req.params;
+        const { startDate, endDate, type } = req.query; // Ambil parameter dari query
         
         const ruangan = await Ruangan.findByPk(id);
         
@@ -254,8 +255,22 @@ const adminController = {
             return res.redirect('/admin/dashboard');
         }
 
+        // Setup Filter Condition
+        let whereCondition = { id_ruangan: id };
+        let dateLabel = "";
+
+        // Jika tipe custom dan tanggal tersedia, tambahkan filter
+        if (type === 'custom' && startDate && endDate) {
+            whereCondition.createdAt = {
+                [Op.between]: [startDate + ' 00:00:00', endDate + ' 23:59:59']
+            };
+            dateLabel = `_(${startDate}_sd_${endDate})`;
+        } else {
+            dateLabel = "_Semua_Data";
+        }
+
         const visitors = await DaftarTamu.findAll({
-            where: { id_ruangan: id },
+            where: whereCondition,
             include: [{
                 model: Ruangan,
                 attributes: ['nama_ruangan']
@@ -323,10 +338,12 @@ const adminController = {
         };
         addBorder(ruanganRow.getCell(1));
 
-        // Header - Informasi Laporan
+        // Header - Informasi Laporan 
         const now = new Date();
         const tanggalExport = formatTanggal(now) + ' ' + formatWaktu(now);
-        worksheet.addRow(['Tanggal Export: ' + tanggalExport + ' | Total Data: ' + visitors.length + ' pengunjung']);
+        const periodeInfo = (type === 'custom') ? `Periode: ${startDate} s/d ${endDate}` : 'Periode: Semua Data';
+        
+        worksheet.addRow([`Tanggal Export: ${tanggalExport} | ${periodeInfo} | Total Data: ${visitors.length} pengunjung`]);
         worksheet.mergeCells(3, 1, 3, 9);
         const infoRow = worksheet.getRow(3);
         infoRow.font = { size: 10, color: { argb: 'FF6B7280' } };
