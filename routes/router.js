@@ -2,61 +2,37 @@ const express = require('express');
 const router = express.Router();
 const ruanganController = require('../controllers/admin.controller');
 const publicController = require('../controllers/public.controller');
-const { isAuthenticated, redirectIfAuthenticated } = require('../middleware/auth');
+const { 
+    isAdminAuthenticated, 
+    redirectIfAdminAuthenticated 
+} = require('../middleware/auth');
 const { isRuanganVerified } = require('../middleware/ruanganAuth');
-const { logoutAdminOnPublicAccess } = require('../middleware/logoutAdmin');
+// const { logoutAdminOnPublicAccess } = require('../middleware/logoutAdmin');
 
-// halaman pilih ruangan (logout admin jika mengakses)
-router.get('/', logoutAdminOnPublicAccess, publicController.index);
-
-// verifikasi password ruangan (logout admin jika mengakses)
-router.post('/ruangan/:id', logoutAdminOnPublicAccess, publicController.verifyRuangan);
-
-// simpan buku tamu (logout admin jika mengakses)
-router.post('/save-guest', logoutAdminOnPublicAccess, publicController.saveGuest);
-
-// Halaman form guest (logout admin jika mengakses)
-router.get('/ruangan/:id', logoutAdminOnPublicAccess, isRuanganVerified, publicController.showGuest);
+router.get('/', publicController.index);
+router.post('/ruangan/:id', publicController.verifyRuangan);
+router.post('/save-guest', publicController.saveGuest);
+router.get('/ruangan/:id', isRuanganVerified, publicController.showGuest);
 
 // ==========================================
 // RUTE ADMIN (LOGIN)
 // ==========================================
-router.get('/admin/login', redirectIfAuthenticated, (req, res) => {
+router.get('/admin/login', redirectIfAdminAuthenticated, (req, res) => {
     res.render('admin/login');
 });
 
-router.post('/admin/login', redirectIfAuthenticated, ruanganController.login);
+router.post('/admin/login', redirectIfAdminAuthenticated, ruanganController.login);
 
-// ==========================================
-// RUTE CRUD RUANGAN (MENGGUNAKAN CONTROLLER)
-// ==========================================
-// Semua route admin memerlukan authentication
-router.get('/admin/dashboard', isAuthenticated, ruanganController.dashboard);
-
-// Data Kunjungan per Ruangan
-router.get('/admin/kunjungan-ruangan/:id', isAuthenticated, ruanganController.getVisitorsByRoom);
-
-// Export Excel per Ruangan
-router.get('/admin/export-ruangan/:id', isAuthenticated, ruanganController.exportRuanganToExcel);
-
-// Export Excel Semua Ruangan
-router.get('/admin/export-semua-ruangan', isAuthenticated, ruanganController.exportAllRuanganToExcel);
-
-// Daftar Ruangan
-router.get('/admin/ruangan', isAuthenticated, ruanganController.getAllRuangan);
-
-// Tambah Ruangan
-router.get('/admin/tambah-ruangan', isAuthenticated, ruanganController.viewTambah);
-router.post('/admin/tambah-ruangan', isAuthenticated, ruanganController.storeRuangan);
-
-// Edit Ruangan
-router.get('/admin/edit-ruangan/:id', isAuthenticated, ruanganController.viewEdit);
-router.post('/admin/update-ruangan/:id', isAuthenticated, ruanganController.updateRuangan);
-
-// Hapus Ruangan
-router.get('/admin/hapus-ruangan/:id', isAuthenticated, ruanganController.deleteRuangan);
-
-// Logout
-router.get('/admin/logout', isAuthenticated, ruanganController.logout);
+router.get('/admin/dashboard', isAdminAuthenticated, ruanganController.dashboard);
+router.get('/admin/kunjungan-ruangan/:id', isAdminAuthenticated, ruanganController.getVisitorsByRoom);
+router.get('/admin/export-ruangan/:id', isAdminAuthenticated, ruanganController.exportRuanganToExcel);
+router.get('/admin/export-semua-ruangan', isAdminAuthenticated, ruanganController.exportAllRuanganToExcel);
+router.get('/admin/ruangan', isAdminAuthenticated, ruanganController.getAllRuangan);
+router.get('/admin/tambah-ruangan', isAdminAuthenticated, ruanganController.viewTambah);
+router.post('/admin/tambah-ruangan', isAdminAuthenticated, ruanganController.storeRuangan);
+router.get('/admin/edit-ruangan/:id', isAdminAuthenticated, ruanganController.viewEdit);
+router.post('/admin/update-ruangan/:id', isAdminAuthenticated, ruanganController.updateRuangan);
+router.get('/admin/hapus-ruangan/:id', isAdminAuthenticated, ruanganController.deleteRuangan);
+router.get('/admin/logout', isAdminAuthenticated, ruanganController.logout);
 
 module.exports = router;

@@ -20,7 +20,7 @@ app.use(session({
     cookie: {
         secure: false, // Set to true if using HTTPS
         httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        maxAge: 9 * 60 * 60 * 1000 // 24 hours
     }
 }));
 

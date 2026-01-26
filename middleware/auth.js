@@ -1,20 +1,19 @@
-// Middleware untuk memastikan user sudah login
-const isAuthenticated = (req, res, next) => {
-    if (req.session && req.session.isLoggedIn && req.session.user) {
+// middleware/adminAuth.js
+const isAdminAuthenticated = (req, res, next) => {
+    if (req.session.admin) {
         return next();
     }
     res.redirect('/admin/login');
 };
 
-// Middleware untuk redirect jika sudah login
-const redirectIfAuthenticated = (req, res, next) => {
-    if (req.session && req.session.isLoggedIn && req.session.user) {
+const redirectIfAdminAuthenticated = (req, res, next) => {
+    if (req.session.admin) {
         return res.redirect('/admin/dashboard');
     }
     next();
 };
 
 module.exports = {
-    isAuthenticated,
-    redirectIfAuthenticated
+    isAdminAuthenticated,
+    redirectIfAdminAuthenticated
 };

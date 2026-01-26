@@ -1,4 +1,5 @@
 const { ruangan: Ruangan, daftar_tamu: DaftarTamu } = require('../models');
+const crypto = require('crypto');
 
 const publicController = {
 
@@ -9,12 +10,12 @@ const publicController = {
     },
 
     // 2. Verifikasi password ruangan
+
     verifyRuangan: async (req, res) => {
         const { id } = req.params;
         const { password } = req.body;
 
         const room = await Ruangan.findByPk(id);
-
         if (!room) return res.redirect('/');
 
         if (room.password_ruangan !== password) {
@@ -26,27 +27,19 @@ const publicController = {
             `);
         }
 
-        // Set session untuk verifikasi ruangan (initial session, akan di-extend di middleware)
         if (!req.session.verifiedRuangan) {
             req.session.verifiedRuangan = {};
         }
-        req.session.verifiedRuangan[id] = true; // Initial flag
-        req.session.verifiedRuanganTime = Date.now();
-        
-        console.log(`[VerifyRuangan] Session set for room ${id}:`, {
-            verifiedRuangan: req.session.verifiedRuangan,
-            time: req.session.verifiedRuanganTime
-        });
-        
-        // Simpan session sebelum redirect
-        req.session.save((err) => {
-            if (err) {
-                console.error('Session save error:', err);
-                return res.redirect('/');
-            }
-            console.log(`[VerifyRuangan] Session saved, redirecting to /ruangan/${id}`);
-            // jika benar → redirect ke halaman buku tamu
-            res.redirect(`/ruangan/${id}`);
+
+        const token = crypto.randomBytes(16).toString('hex');
+
+        req.session.verifiedRuangan[id] = {
+            token,
+            time: Date.now()
+        };
+
+        req.session.save(() => {
+            res.redirect(`/ruangan/${id}?token=${token}`);
         });
     },
 
@@ -65,18 +58,7 @@ const publicController = {
                 alamat
             });
 
-            // Set session tetap dilakukan
-            if (!req.session.verifiedRuangan) {
-                req.session.verifiedRuangan = {};
-            }
-            req.session.verifiedRuangan[id_ruangan] = 'extended';
-            req.session.verifiedRuanganTime = Date.now();
-
-            req.session.save((err) => {
-                if (err) console.error('Session save error:', err);
-                // Kirim status sukses (tanpa script alert)
-                res.sendStatus(200); 
-            });
+            res.sendStatus(200);
         } catch (error) {
             console.error(error);
             res.sendStatus(500);
@@ -85,18 +67,14 @@ const publicController = {
 
     showGuest: async (req, res) => {
         const { id } = req.params;
-
-        // Middleware sudah handle verifikasi, tapi pastikan session sudah dihapus
-        // (karena middleware menghapus session setelah verifikasi pertama)
-        // Jadi jika sampai di sini, berarti sudah terverifikasi dan session sudah dihapus
+        const { token } = req.query;
 
         const room = await Ruangan.findByPk(id);
-        if (!room) {
-            return res.redirect('/');
-        }
+        if (!room) return res.redirect('/');
 
         res.render('public/guest', { 
             id,
+            token,
             nama: room.nama_ruangan 
         });
     }

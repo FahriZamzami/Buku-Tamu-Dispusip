@@ -692,8 +692,7 @@ const adminController = {
             }
 
             // Set session admin
-            req.session.isLoggedIn = true;
-            req.session.user = {
+            req.session.admin = {
                 id: user.user_id,
                 username: user.username
             };
@@ -717,12 +716,8 @@ const adminController = {
 
     // Logout Admin
     logout: (req, res) => {
-        req.session.destroy((err) => {
-            if (err) {
-                console.error('Logout error:', err);
-            }
-            res.redirect('/admin/login');
-        });
+        delete req.session.admin;   // cuma hapus admin
+        res.redirect('/admin/login');
     }
 };
 
